@@ -11,7 +11,6 @@ every push. Checks run every 15 minutes. Two check paths exist:
    every 30 min, interleaved so `data/` gets a push every 15 minutes, and
    push to GitHub via deploy keys (`/opt/status-checker/` on both hosts,
    deploy keys `status-checker@host1`/`@host2` in the repo).
-   pushes `data/` to GitHub via a deploy key (`/opt/status-checker/`).
    Every push to `main` triggers `.github/workflows/deploy-on-push.yml`,
    which re-renders and deploys the page. This path is reliable — GitHub
    drops the vast majority of scheduled workflow events.
@@ -116,6 +115,11 @@ Both scripts are Python stdlib only — no dependencies.
 
 - Hosts must be reachable from GitHub-hosted runners — public IPs / open
   health ports only, no LAN-only services.
+- Hosts behind a firewall need an explicit allow for `11012` from the
+  checkers' IPs (`host1` 94.130.66.166, `host2` 135.181.133.79 +
+  2a01:4f9:4b:2442::2). `bbb.consolving.de` runs UFW; its rules were lost
+  in the 2026-12-08 rebuild and re-added — check `ufw status` after any
+  firewall reset there.
 - Scheduled workflows are delayed during GitHub load peaks and get disabled
   after 60 days of repo inactivity (any push resets the timer; data commits
   count as activity).
