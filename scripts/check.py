@@ -88,8 +88,55 @@ def append_to(path: Path, entry: dict) -> None:
     path.write_text(compact(entries) + "\n", encoding="utf-8")
 
 
+def check_http(host: dict) -> dict:
+    """Plain HTTP endpoint check for URLs that do not speak the daemon protocol.
+
+    2xx (plus the optional `expect` body substring) = ok, anything else =
+    error. Reported as a single workload service so the entry has the same
+    shape as a daemon result and renders like a host on the status page.
+    """
+    url = host["url"]
+    expect = host.get("expect", "")
+    result = {
+        "ok": False,
+        "status": "error",
+        "latency_ms": None,
+        "http_status": None,
+        "categories": None,
+        "error": None,
+    }
+    started = utcnow()
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "consolving-status/1.0"})
+        with urllib.request.urlopen(req, timeout=CHECK_TIMEOUT) as resp:
+            body = resp.read(4096)
+            result["http_status"] = resp.status
+        result["latency_ms"] = int((utcnow() - started).total_seconds() * 1000)
+        ok = 200 <= result["http_status"] < 300
+        if not ok:
+            result["error"] = f"HTTP {result['http_status']}"
+        elif expect and expect.encode() not in body:
+            ok = False
+            result["error"] = f"HTTP {result['http_status']}, body missing {expect!r}"
+        result["categories"] = {
+            "system": {"ok": 0, "warning": 0, "error": 0},
+            "infrastructure": {"ok": 0, "warning": 0, "error": 0},
+            "workloads": {"ok": 1 if ok else 0, "warning": 0, "error": 0 if ok else 1},
+        }
+        result["status"] = "ok" if ok else "error"
+        result["ok"] = ok
+    except urllib.error.HTTPError as exc:
+        result["http_status"] = exc.code
+        result["error"] = f"HTTP {exc.code}"
+    except (urllib.error.URLError, socket.timeout, TimeoutError, OSError) as exc:
+        result["error"] = f"unreachable: {exc}"
+    return result
+
+
 def check_host(host: dict, token: str = "") -> dict:
     """Check one host, return the result entry."""
+    if host.get("check") == "http":
+        return check_http(host)
     url = host["url"]
     result = {
         "ok": False,

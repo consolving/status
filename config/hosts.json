@@ -5,6 +5,7 @@
     { "name": "git-lab.de", "url": "http://git-lab.de:11012/health" },
     { "name": "bbb.consolving.de", "url": "http://bbb.consolving.de:11012/health" },
     { "name": "holonode", "url": "http://host1.consolving.net:11013/health" },
-    { "name": "mail.myglobal.ws", "url": "http://mail.myglobal.ws:11012/health" }
+    { "name": "mail.myglobal.ws", "url": "http://mail.myglobal.ws:11012/health" },
+    { "name": "headscale.consolving.de", "url": "https://headscale.consolving.de/health", "check": "http", "expect": "pass" }
   ]
 }

@@ -77,6 +77,15 @@ The URL points to the health-status daemon of that host — **not** routed
 through traefik, so the check still works when traefik is down. The daemon
 listens on its own port (default `11012`).
 
+For endpoints that do not run the health-status daemon, use
+`"check": "http"`: a plain GET, 2xx = ok (optionally require a body
+substring via `"expect"`). Reported as a single workload service. Example —
+headscale's liveness endpoint:
+
+```json
+{ "name": "headscale.consolving.de", "url": "https://headscale.consolving.de/health", "check": "http", "expect": "pass" }
+```
+
 ## History & retention
 
 Raw check results (one entry per run) are stored per period:
