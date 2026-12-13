@@ -78,6 +78,14 @@ def load_json(path: Path, default):
         return default
 
 
+def _atomic_write(path: Path, text: str) -> None:
+    """Write via a per-PID temp file + rename. Concurrent checkers (host1 and
+    host2 interleave) must never produce a torn, partially written file."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 def append_to(path: Path, entry: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     entries = load_json(path, [])
@@ -85,7 +93,7 @@ def append_to(path: Path, entry: dict) -> None:
         print(f"warn: {path} has unexpected format, resetting", file=sys.stderr)
         entries = []
     entries.append(entry)
-    path.write_text(compact(entries) + "\n", encoding="utf-8")
+    _atomic_write(path, compact(entries) + "\n")
 
 
 def check_http(host: dict) -> dict:
@@ -204,11 +212,22 @@ def update_yearly(data_dir: Path, today: str) -> None:
 
     yearly_path = data_dir / "yearly" / f"{today[:4]}.json"
     yearly = load_json(yearly_path, [])
+    # load_json returns [] for a corrupt file — never silently drop the
+    # history: keep the unreadable file aside for manual recovery.
+    if yearly_path.exists():
+        try:
+            json.loads(yearly_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            backup = yearly_path.with_name(
+                f"{yearly_path.stem}.corrupt-{utcnow().strftime('%Y%m%d%H%M%S')}.json")
+            yearly_path.rename(backup)
+            print(f"warn: yearly file corrupt, moved to {backup}", file=sys.stderr)
+            yearly = []
     yearly = [d for d in yearly if isinstance(d, dict) and d.get("date") != today]
     yearly.append(summary)
     yearly.sort(key=lambda d: d["date"])
     yearly_path.parent.mkdir(parents=True, exist_ok=True)
-    yearly_path.write_text(compact(yearly) + "\n", encoding="utf-8")
+    _atomic_write(yearly_path, compact(yearly) + "\n")
 
 
 def main() -> int:
