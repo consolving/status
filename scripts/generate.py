@@ -424,7 +424,7 @@ def main() -> int:
         current, overall = {}, "nodata"
         overall_message = "No data yet — first check pending"
 
-    content = "".join(render_host(entries, yearly, host, now) for host in hosts)
+    content = f'<div class="hosts">{"".join(render_host(entries, yearly, host, now) for host in hosts)}</div>'
     incidents = render_incidents(entries)
     generated = now.astimezone(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S %Z")
 
