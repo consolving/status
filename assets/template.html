@@ -100,7 +100,7 @@
   <header>
     <h1>consolving status</h1>
     <span style="display: inline-flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap;">
-      <label class="autorefresh" title="Refresh this page in place every 5 minutes"><input type="checkbox" id="autorefresh"> auto-update</label>
+      <label class="autorefresh" title="Refresh this page in place every 30 seconds"><input type="checkbox" id="autorefresh"> auto-update</label>
       <span class="updated">updated <!-- GENERATED --></span>
     </span>
   </header>
@@ -115,14 +115,18 @@
 <script>
 (function () {
   var KEY = 'status-autoupdate';
-  var PERIOD = 5 * 60 * 1000;
-  var enabled = false;
+  var PERIOD = 30 * 1000;
+  var enabled = true;
   var timer = null;
   var busy = false;
 
+  // Auto-update is on by default; a stored preference (set once the user
+  // toggles the checkbox) wins. Storage unavailable (private mode) — the
+  // toggle still works per page view.
   try {
-    enabled = localStorage.getItem(KEY) === '1';
-  } catch (e) { /* storage unavailable (private mode) — toggle still works per page view */ }
+    var stored = localStorage.getItem(KEY);
+    if (stored !== null) enabled = stored === '1';
+  } catch (e) {}
 
   function bindBox() {
     var box = document.getElementById('autorefresh');
