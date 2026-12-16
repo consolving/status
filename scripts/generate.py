@@ -274,9 +274,8 @@ def render_host(entries: list[dict], yearly: list[dict], host: str, now: datetim
     uptimes = []
     for label, days in WINDOWS:
         pct, _ = uptime(entries, host, now - timedelta(days=days))
-        cls = "uptime uptime-short" if label in ("7d", "30d", "90d") else "uptime"
         uptimes.append(
-            f'<div class="{cls}"><span class="uptime-label">{label}</span>'
+            f'<div class="uptime"><span class="uptime-label">{label}</span>'
             f"<span>{'—' if pct is None else f'{pct:.2f}%'}</span></div>"
         )
     alltime = None

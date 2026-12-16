@@ -11,8 +11,8 @@
 <style>
   :root {
     --ok: #16a34a; --ok-bg: #f0fdf4;
-    --warning: #d97706; --warning-bg: #fffbeb;
-    --error: #dc2626; --error-bg: #fef2f2;
+    --warning: #f97316; --warning-bg: #fffbeb;
+    --error: #ff0000; --error-bg: #fef2f2;
     --nodata: #a8a29e; --nodata-bg: #fafaf9;
     --border: #e7e5e4; --muted: #78716c; --text: #1c1917;
   }
@@ -94,11 +94,16 @@
   .incidents .incident { border-left: 3px solid var(--error); padding-left: 0.5rem; }
   .incidents .resolution { border-left: 3px solid var(--ok); padding-left: 0.5rem; opacity: 0.85; }
   .muted { color: var(--muted); font-size: 0.88rem; }
-  /* Compact on smaller screens: hide category grid + short-window uptimes.
-     Must come after the .cats / .uptime base rules so it wins the cascade. */
+  /* Compact on smaller screens: drop category grid + uptime block and
+     tighten page chrome so 2x2 cards fit a Pi 7" display (800x480).
+     Must come after the base rules so it wins the cascade. */
   @media (max-width: 1279.98px) {
+    body { padding: 0.75rem 1rem 2rem; }
+    header { margin-bottom: 0.75rem; }
+    .banner { padding: 0.6rem 1rem; margin-bottom: 0.75rem; }
+    .host { padding: 0.75rem 1rem; }
     .cats { display: none; }
-    .uptime-short { display: none; }
+    .uptimes { display: none; }
   }
 </style>
 </head>
