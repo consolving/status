@@ -94,6 +94,12 @@
   .incidents .incident { border-left: 3px solid var(--error); padding-left: 0.5rem; }
   .incidents .resolution { border-left: 3px solid var(--ok); padding-left: 0.5rem; opacity: 0.85; }
   .muted { color: var(--muted); font-size: 0.88rem; }
+  /* Compact on smaller screens: hide category grid + short-window uptimes.
+     Must come after the .cats / .uptime base rules so it wins the cascade. */
+  @media (max-width: 1279.98px) {
+    .cats { display: none; }
+    .uptime-short { display: none; }
+  }
 </style>
 </head>
 <body>
