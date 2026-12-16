@@ -156,6 +156,34 @@
   function start() { stop(); timer = setInterval(refresh, PERIOD); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
+  // Burn-in protection: after each (re)load, nudge <main> a few pixels to a
+  // new position, cycling through offsets so static UI never settles back on
+  // the same pixels. The move is a short overshoot "wiggle" that lands on the
+  // new offset (which persists until the next reload). Skipped for
+  // prefers-reduced-motion — the offset still changes, just without animation.
+  var WIGGLE_OFFSETS = [[3, 3], [-3, 3], [3, -3], [-3, -3], [3, 0], [0, 3], [-3, 0], [0, -3]];
+  var wiggleStep = 0;
+
+  function wiggle() {
+    var el = document.querySelector('main');
+    if (!el) return;
+    var o = WIGGLE_OFFSETS[wiggleStep++ % WIGGLE_OFFSETS.length];
+    var t = function (x, y) { return 'translate(' + x + 'px, ' + y + 'px)'; };
+    var from = el.dataset.wiggle ? el.dataset.wiggle.split(',').map(Number) : [0, 0];
+    el.dataset.wiggle = o[0] + ',' + o[1];
+    el.style.transform = t(o[0], o[1]);
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!el.animate || reduced) return;
+    el.animate(
+      [
+        { transform: t(from[0], from[1]) },
+        { transform: t(o[0] * 2, o[1] * 2) },
+        { transform: t(o[0], o[1]) }
+      ],
+      { duration: 450, easing: 'ease-in-out' }
+    );
+  }
+
   // In-place refresh: fetch the page itself and swap <main> (banner, host
   // cards, day strips, incidents, updated timestamp). Header state outside
   // <main> — the checkbox — is re-bound because it lives inside <main>.
@@ -173,6 +201,7 @@
         if (!fresh || !cur) return;
         cur.innerHTML = fresh.innerHTML;
         bindBox();
+        wiggle();
       })
       .catch(function () {
         var el = document.querySelector('.updated');
@@ -186,6 +215,7 @@
 
   bindBox();
   if (enabled) { start(); }
+  wiggle();
 })();
 </script>
 </body>
