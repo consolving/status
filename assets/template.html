@@ -41,8 +41,9 @@
     background: #fff; border: 1px solid var(--border); border-radius: 10px;
     padding: 1.1rem 1.4rem; min-width: 0;
   }
-  /* Host cards: 3 per row on wide displays, 2 on medium, stacked on phones. */
-  @media (min-width: 960px) {
+  /* Host cards: 3 per row on wide displays, 2 from 700px up (fits small
+     screens like a Raspberry Pi 7" display at 800px), stacked below. */
+  @media (min-width: 700px) {
     main { max-width: 1280px; }
     .hosts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
