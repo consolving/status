@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>consolving status</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -10,24 +11,25 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
-    --ok: #16a34a; --ok-bg: #f0fdf4;
-    --warning: #f97316; --warning-bg: #fffbeb;
-    --error: #ff0000; --error-bg: #fef2f2;
-    --nodata: #a8a29e; --nodata-bg: #fafaf9;
-    --border: #e7e5e4; --muted: #78716c; --text: #1c1917;
+    color-scheme: dark;
+    --ok: #22c55e; --ok-bg: #052e16;
+    --warning: #fb923c; --warning-bg: #431407;
+    --error: #ff4444; --error-bg: #450a0a;
+    --nodata: #78716c; --nodata-bg: #292524;
+    --border: #44403c; --muted: #a8a29e; --text: #e7e5e4;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 2rem 1rem 4rem;
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #f5f5f4; color: var(--text);
+    background: #0c0a09; color: var(--text);
   }
   main { max-width: 880px; margin: 0 auto; }
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; justify-content: space-between; margin-bottom: 1.5rem; }
   h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.02em; }
   .updated { color: var(--muted); font-size: 0.8rem; }
   .autorefresh { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
-  .autorefresh input { accent-color: #44403c; width: 14px; height: 14px; margin: 0; cursor: pointer; }
+  .autorefresh input { accent-color: #a8a29e; width: 14px; height: 14px; margin: 0; cursor: pointer; }
   .banner {
     padding: 1.1rem 1.4rem; border-radius: 10px; border: 1px solid;
     font-size: 1.05rem; font-weight: 600; margin-bottom: 1.5rem;
@@ -38,7 +40,7 @@
   .banner.nodata  { background: var(--nodata-bg);  border-color: var(--border);  color: var(--muted); }
   .hosts { display: grid; grid-template-columns: 1fr; gap: 1rem; }
   .host {
-    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    background: #1c1917; border: 1px solid var(--border); border-radius: 10px;
     padding: 1.1rem 1.4rem; min-width: 0;
   }
   /* Host cards: 3 per row on wide displays, 2 from 700px up (fits small
